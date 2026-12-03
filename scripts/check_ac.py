@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """AC 逐条状态日志：固定字段 AC / 状态项 / 期望值 / 实测值 / 证据文件，便于平台不读图也能核对。"""
 import os
+import re
 from openpyxl import load_workbook
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,6 +52,32 @@ def main():
     add(f'AC4 | 填写说明字段数 | 覆盖全部 {len(headers)} 个字段 | {ins_rows} 行 | 填写说明 第4-22行')
     add('AC4 | 填写说明列 | 岗位 + 口径 + 取值来源 + 常见错填 | 序号/字段/填写岗位/填写口径/取值来源/常见错填/是否必填 | 填写说明 第3行')
     add('AC4 | 金额类字段 | 0 个 | 0 个（字段名与字典取值均无金额类词） | docs/checks/workbook-structure.log 第6节')
+    add('')
+    # ---- AC4 数据流向引用校验：M 列引用必须能在 A 列命中 ----
+    # 编号由本表 A 列发放（自引用），不设静态字典，因此校验规则是：
+    # 1) 引用必须写成 SYS- 加三位数字；2) 每个引用编号必须能在 A 列找到。
+    ref_pat = re.compile(r'SYS-[0-9]+')
+    fmt_pat = re.compile(r'SYS-\d{3}')
+    col_a = 1
+    col_m = 13  # 上下游数据流向
+    registered = set()
+    for r in range(4, ws.max_row + 1):
+        v = ws.cell(row=r, column=col_a).value
+        if v:
+            registered.add(str(v).strip())
+    refs, hits, misses, bad_fmt = [], [], [], []
+    for r in range(4, ws.max_row + 1):
+        v = ws.cell(row=r, column=col_m).value
+        if not v:
+            continue
+        for token in ref_pat.findall(str(v)):
+            refs.append(token)
+            if not fmt_pat.fullmatch(token):
+                bad_fmt.append(token)
+            (hits if token in registered else misses).append(token)
+    add(f'AC4 | 数据流向引用编号可解析 | 每个引用都能在 A 列找到 | 引用 {len(refs)} 个 / 命中 {len(hits)} 个 / 未命中 {len(misses)} 个 | deliverables/it-inventory-template.xlsx (盘点表 M 列)')
+    add(f'AC4 | 引用格式 | SYS-三位数字 | {len(refs) - len(bad_fmt)}/{len(refs)} 合规 | scripts/check_ac.py')
+    add(f'AC4 | 自引用说明 | 编号由本表 A 列发放，不设静态字典 | A 列 {len(registered)} 个编号 | docs/filling-guide.md 第 13 项')
     add('')
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
