@@ -1,0 +1,26 @@
+# AC 状态日志（由 scripts/check_ac.py 生成，值取自工作簿本体）
+#
+# AC | 状态项 | 期望值 | 实测值 | 证据文件
+
+AC1 | 字段列数 | >= 15 | 19 | deliverables/it-inventory-template.xlsx (盘点表 第3行)
+AC1 | 下拉字段数 | 全部下拉字段都有数据验证 | 12 条数据验证 / 12 个下拉字段 | docs/checks/workbook-structure.log 第2节
+AC1 | 字典取值总数 | 每个取值都来自字典表 | 66 个取值 | deliverables/it-inventory-template.xlsx (取值字典)
+AC1 | 数据验证公式 | 引用取值字典区域 | ='取值字典'!$C$3:$C$7; ='取值字典'!$D$3:$D$11; ='取值字典'!$E$3:$E$7 ... | scripts/verify_workbook.py 输出
+
+AC2 | 条件格式 H4:H204 | $H4="个人账号" | 已写入，底色 FFFF0000 | docs/screenshots/01-inventory-sheet-colors.png
+AC2 | 条件格式 J4:J204 | $J4="境外" | 已写入，底色 FFFF0000 | docs/screenshots/01-inventory-sheet-colors.png
+AC2 | 条件格式 K4:K204 | $K4="无法导出" | 已写入，底色 FFED7D31 | docs/screenshots/01-inventory-sheet-colors.png
+AC2 | 条件格式 A4:S204 | OR($H4="个人账号",$J4="境外") | 已写入，底色 FFFFC7CE | docs/screenshots/01-inventory-sheet-colors.png
+AC2 | 条件格式 A4:S204 | $K4="无法导出" | 已写入，底色 FFFCE4D6 | docs/screenshots/01-inventory-sheet-colors.png
+AC2 | 截图-整表 | 红/橙标色可见 | docs/screenshots/01-inventory-sheet-colors.png (2616x341) | 盘点表 A3:S6
+AC2 | 截图-风险列放大 | 个人账号、境外红底；无法导出橙底 | docs/screenshots/02-risk-columns-zoom.png (1249x535) | 盘点表 H-K 列
+AC2 | 截图-新填行同样自动标色 | 第7-9行由条件格式自动着色 | docs/screenshots/05-demo-rows-conditional-format.png (2692x634) | it-inventory-demo-filled.xlsx
+
+AC3 | 虚构示例行数 | 3 行 | 3 行（SYS-001 / SYS-002 / SYS-003） | 盘点表 第4-6行
+AC3 | draw.io 模板 | 可被 draw.io 打开的 XML | mxfile/mxGraphModel，26 个 mxCell、7 条连线、0 悬空边 | deliverables/data-flow-template.drawio
+AC3 | 流向图预览 | 结构可见 | docs/screenshots/06-data-flow-preview.png | scripts/make_drawio_preview.py
+
+AC4 | 填写说明字段数 | 覆盖全部 19 个字段 | 19 行 | 填写说明 第4-22行
+AC4 | 填写说明列 | 岗位 + 口径 + 取值来源 + 常见错填 | 序号/字段/填写岗位/填写口径/取值来源/常见错填/是否必填 | 填写说明 第3行
+AC4 | 金额类字段 | 0 个 | 0 个（字段名与字典取值均无金额类词） | docs/checks/workbook-structure.log 第6节
+
